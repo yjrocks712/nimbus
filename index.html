@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nimbus — AI-native analytics for product teams</title>
+<meta name="description" content="Nimbus is an AI-native analytics platform that turns product data into decisions. Real-time dashboards, anomaly detection, and instant insights." />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Instrument+Serif&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          serif: ['"Instrument Serif"', 'serif'],
+        },
+        colors: {
+          ink: { 950: '#070711', 900: '#0b0b16', 800: '#11111f', 700: '#1a1a2e' },
+          accent: { 400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed' },
+        },
+        animation: {
+          'fade-up': 'fadeUp 0.7s ease-out both',
+          'float': 'float 6s ease-in-out infinite',
+          'shimmer': 'shimmer 2.4s linear infinite',
+          'pulse-slow': 'pulseSlow 4s ease-in-out infinite',
+        },
+        keyframes: {
+          fadeUp: { '0%': { opacity: 0, transform: 'translateY(20px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+          float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-10px)' } },
+          shimmer: { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
+          pulseSlow: { '0%,100%': { opacity: 0.4 }, '50%': { opacity: 0.9 } },
+        },
+      },
+    },
+  };
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; background: #070711; color: #e5e7eb; }
+  .grain::before {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.5;
+  }
+  .gradient-text {
+    background: linear-gradient(135deg, #fff 0%, #c4b5fd 40%, #a78bfa 80%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .glow {
+    background: radial-gradient(60% 60% at 50% 0%, rgba(139,92,246,0.35) 0%, rgba(139,92,246,0) 60%);
+  }
+  .glass {
+    background: rgba(17,17,31,0.6);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .card-hover { transition: transform .4s ease, border-color .4s ease, background .4s ease; }
+  .card-hover:hover { transform: translateY(-4px); border-color: rgba(167,139,250,0.4); }
+  .marquee { mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .marquee-track { animation: scroll 30s linear infinite; }
+  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+    box-shadow: 0 10px 30px -10px rgba(139,92,246,0.6), inset 0 1px 0 rgba(255,255,255,0.2);
+  }
+  .btn-primary:hover { box-shadow: 0 16px 40px -10px rgba(139,92,246,0.8), inset 0 1px 0 rgba(255,255,255,0.25); }
+  .chip {
+    background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(139,92,246,0.05));
+    border: 1px solid rgba(139,92,246,0.25);
+  }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  .skeleton {
+    background: linear-gradient(90deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.05) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 2.4s linear infinite;
+  }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px);
+    transition: transform .4s ease, opacity .4s ease; opacity: 0;
+    z-index: 100;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .modal-backdrop { transition: opacity .3s ease; }
+  .modal-panel { transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .3s ease; }
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  details[open] .faq-icon { transform: rotate(45deg); }
+  .faq-icon { transition: transform .3s ease; }
+</style>
+</head>
+<body class="grain antialiased overflow-x-hidden">
+
+<!-- NAV -->
+<nav id="nav" class="fixed top-0 inset-x-0 z-50 transition-all duration-300">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <a href="#" class="flex items-center gap-2 group">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center shadow-lg shadow-violet-500/40">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4"><path d="M3 17l6-6 4 4 8-8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="font-semibold tracking-tight text-white text-lg">Nimbus</span>
+    </a>
+    <div class="hidden md:flex items-center gap-8 text-sm text-gray-300">
+      <a href="#features" class="hover:text-white transition" data-testid="nav-features">Features</a>
+      <a href="#pricing" class="hover:text-white transition" data-testid="nav-pricing">Pricing</a>
+      <a href="#customers" class="hover:text-white transition" data-testid="nav-customers">Customers</a>
+      <a href="#faq" class="hover:text-white transition" data-testid="nav-faq">FAQ</a>
+      <a href="dashboard.html" class="hover:text-white transition" data-testid="nav-dashboard">Dashboard</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <button id="openDemoBtn" data-testid="open-demo-modal" class="hidden sm:inline-flex items-center gap-2 text-sm text-gray-300 hover:text-white transition px-4 py-2">
+        Book a demo
+      </button>
+      <a href="dashboard.html" data-testid="cta-launch" class="btn-primary text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+        Launch app
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="relative pt-40 pb-32 overflow-hidden">
+  <div class="absolute inset-0 grid-bg opacity-60"></div>
+  <div class="absolute inset-0 glow"></div>
+  <div class="absolute top-1/4 -left-40 w-96 h-96 bg-violet-600/30 rounded-full blur-[120px] animate-pulse-slow"></div>
+  <div class="absolute top-1/3 -right-40 w-96 h-96 bg-fuchsia-600/20 rounded-full blur-[120px] animate-pulse-slow"></div>
+
+  <div class="relative max-w-7xl mx-auto px-6 text-center">
+    <div class="inline-flex chip rounded-full px-4 py-1.5 text-xs text-violet-200 mb-8 animate-fade-up">
+      <span class="w-1.5 h-1.5 rounded-full bg-violet-400 mr-2 animate-pulse"></span>
+      New · Anomaly detection v2 is live
+    </div>
+    <h1 class="text-5xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[1.05] mb-6 animate-fade-up" style="animation-delay:.1s">
+      <span class="gradient-text">Analytics that</span><br/>
+      <span class="font-serif italic text-violet-300">actually</span> <span class="gradient-text">explain.</span>
+    </h1>
+    <p class="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-10 animate-fade-up" style="animation-delay:.2s">
+      Nimbus turns billions of product events into clear, narrated insights. No more dashboards nobody reads — get answers that read like a teammate wrote them.
+    </p>
+    <div class="flex flex-col sm:flex-row gap-3 justify-center animate-fade-up" style="animation-delay:.3s">
+      <a href="dashboard.html" data-testid="hero-primary" class="btn-primary text-white font-medium px-6 py-3.5 rounded-xl transition inline-flex items-center justify-center gap-2">
+        Try the live dashboard
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <button id="openDemoBtn2" data-testid="hero-secondary" class="glass text-white font-medium px-6 py-3.5 rounded-xl transition hover:bg-white/5">
+        Book a 15-min demo
+      </button>
+    </div>
+    <p class="text-xs text-gray-500 mt-6 animate-fade-up" style="animation-delay:.4s">Free 14-day trial · No credit card · SOC 2 Type II</p>
+
+    <!-- Hero visual: dashboard preview -->
+    <div class="relative mt-20 animate-fade-up" style="animation-delay:.5s">
+      <div class="absolute -inset-4 bg-gradient-to-r from-violet-600/30 via-fuchsia-500/30 to-violet-600/30 rounded-3xl blur-2xl"></div>
+      <div class="relative glass rounded-2xl overflow-hidden shadow-2xl">
+        <div class="flex items-center gap-1.5 px-4 py-3 border-b border-white/5">
+          <div class="w-2.5 h-2.5 rounded-full bg-red-400/60"></div>
+          <div class="w-2.5 h-2.5 rounded-full bg-yellow-400/60"></div>
+          <div class="w-2.5 h-2.5 rounded-full bg-green-400/60"></div>
+          <div class="ml-4 text-xs text-gray-500">app.nimbus.io / overview</div>
+        </div>
+        <div class="grid grid-cols-12 gap-4 p-6">
+          <div class="col-span-3 space-y-3">
+            <div class="text-xs text-gray-500 uppercase tracking-wider mb-3">Workspaces</div>
+            <div class="px-3 py-2 rounded-lg bg-violet-500/15 text-violet-200 text-sm">Acme Inc.</div>
+            <div class="px-3 py-2 rounded-lg text-gray-400 text-sm">Mobile app</div>
+            <div class="px-3 py-2 rounded-lg text-gray-400 text-sm">Marketing site</div>
+            <div class="pt-4 text-xs text-gray-500 uppercase tracking-wider">Dashboards</div>
+            <div class="px-3 py-2 rounded-lg text-gray-400 text-sm">North-star</div>
+            <div class="px-3 py-2 rounded-lg text-gray-400 text-sm">Funnels</div>
+          </div>
+          <div class="col-span-9 space-y-4">
+            <div class="grid grid-cols-3 gap-3">
+              <div class="rounded-xl border border-white/5 p-4 bg-white/[0.02]">
+                <div class="text-xs text-gray-500">MRR</div>
+                <div class="text-2xl font-semibold text-white mt-1">$284k</div>
+                <div class="text-xs text-emerald-400 mt-1">+12.4%</div>
+              </div>
+              <div class="rounded-xl border border-white/5 p-4 bg-white/[0.02]">
+                <div class="text-xs text-gray-500">Active users</div>
+                <div class="text-2xl font-semibold text-white mt-1">48,210</div>
+                <div class="text-xs text-emerald-400 mt-1">+3.1%</div>
+              </div>
+              <div class="rounded-xl border border-white/5 p-4 bg-white/[0.02]">
+                <div class="text-xs text-gray-500">Churn</div>
+                <div class="text-2xl font-semibold text-white mt-1">1.8%</div>
+                <div class="text-xs text-rose-400 mt-1">+0.2%</div>
+              </div>
+            </div>
+            <div class="rounded-xl border border-white/5 p-4 bg-white/[0.02] h-44 relative overflow-hidden">
+              <div class="text-xs text-gray-500 mb-3">Activations · last 30 days</div>
+              <svg viewBox="0 0 400 100" class="w-full h-24">
+                <defs>
+                  <linearGradient id="lg" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.5"/>
+                    <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0,80 C30,70 60,40 90,45 C120,50 150,20 180,25 C210,30 240,60 270,50 C300,40 330,10 360,15 L400,10 L400,100 L0,100 Z" fill="url(#lg)"/>
+                <path d="M0,80 C30,70 60,40 90,45 C120,50 150,20 180,25 C210,30 240,60 270,50 C300,40 330,10 360,15 L400,10" stroke="#a78bfa" stroke-width="2" fill="none"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGOS MARQUEE -->
+<section class="py-16 border-y border-white/5 bg-ink-900/50">
+  <div class="max-w-7xl mx-auto px-6">
+    <p class="text-center text-xs uppercase tracking-[0.2em] text-gray-500 mb-10">Trusted by teams shipping at scale</p>
+    <div class="marquee overflow-hidden">
+      <div class="marquee-track flex gap-16 w-max">
+        <!-- duplicated for seamless loop -->
+        <div class="flex gap-16 items-center">
+          <span class="text-2xl font-semibold text-gray-500">Linear</span>
+          <span class="text-2xl font-serif italic text-gray-500">Vercel</span>
+          <span class="text-2xl font-light text-gray-500">RAYCAST</span>
+          <span class="text-2xl font-bold text-gray-500">Notion</span>
+          <span class="text-2xl tracking-widest text-gray-500">FRAMER</span>
+          <span class="text-2xl font-medium text-gray-500">Loom</span>
+          <span class="text-2xl font-semibold text-gray-500">Figma</span>
+          <span class="text-2xl font-light italic text-gray-500">Stripe</span>
+        </div>
+        <div class="flex gap-16 items-center">
+          <span class="text-2xl font-semibold text-gray-500">Linear</span>
+          <span class="text-2xl font-serif italic text-gray-500">Vercel</span>
+          <span class="text-2xl font-light text-gray-500">RAYCAST</span>
+          <span class="text-2xl font-bold text-gray-500">Notion</span>
+          <span class="text-2xl tracking-widest text-gray-500">FRAMER</span>
+          <span class="text-2xl font-medium text-gray-500">Loom</span>
+          <span class="text-2xl font-semibold text-gray-500">Figma</span>
+          <span class="text-2xl font-light italic text-gray-500">Stripe</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" class="py-32 relative">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="max-w-2xl reveal">
+      <div class="chip inline-block rounded-full px-3 py-1 text-xs text-violet-200 mb-4">Features</div>
+      <h2 class="text-4xl md:text-5xl font-semibold tracking-tight gradient-text">Everything you need. Nothing you don't.</h2>
+      <p class="text-gray-400 mt-4 text-lg">Six surfaces that replace your patchwork of analytics tools.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mt-14">
+      <div class="card-hover glass rounded-2xl p-6 reveal">
+        <div class="w-10 h-10 rounded-lg bg-violet-500/20 flex items-center justify-center text-violet-300 mb-4">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        </div>
+        <h3 class="text-white font-semibold mb-1.5">Real-time pipelines</h3>
+        <p class="text-gray-400 text-sm">Sub-second event ingestion across web, mobile, and server. No batch windows.</p>
+      </div>
+      <div class="card-hover glass rounded-2xl p-6 reveal">
+        <div class="w-10 h-10 rounded-lg bg-violet-500/20 flex items-center justify-center text-violet-300 mb-4">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h3 class="text-white font-semibold mb-1.5">Ask in plain English</h3>
+        <p class="text-gray-400 text-sm">"Why did signups drop yesterday?" returns a narrated answer with charts and root cause.</p>
+      </div>
+      <div class="card-hover glass rounded-2xl p-6 reveal">
+        <div class="w-10 h-10 rounded-lg bg-violet-500/20 flex items-center justify-center text-violet-300 mb-4">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <h3 class="text-white font-semibold mb-1.5">Anomaly detection</h3>
+        <p class="text-gray-400 text-sm">We learn your seasonality and ping you before metrics tank — not three days after.</p>
+      </div>
+      <div class="card-hover glass rounded-2xl p-6 reveal">
+        <div class="w-10 h-10 rounded-lg bg-violet-500/20 flex items-center justify-center text-violet-300 mb-4">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>
+        </div>
+        <h3 class="text-white font-semibold mb-1.5">Composable dashboards</h3>
+        <p class="text-gray-400 text-sm">Drag, drop, share. Every chart is a queryable object — no copy-paste between tools.</p>
+      </div>
+      <div class="card-hover glass rounded-2xl p-6 reveal">
+        <div class="w-10 h-10 rounded-lg bg-violet-500/20 flex items-center justify-center text-violet-300 mb-4">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <h3 class="text-white font-semibold mb-1.5">Warehouse-native</h3>
+        <p class="text-gray-400 text-sm">Reads directly from Snowflake, BigQuery, and Redshift. Zero pipeline maintenance.</p>
+      </div>
+      <div class="card-hover glass rounded-2xl p-6 reveal">
+        <div class="w-10 h-10 rounded-lg bg-violet-500/20 flex items-center justify-center text-violet-300 mb-4">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h3 class="text-white font-semibold mb-1.5">SOC 2 + HIPAA</h3>
+        <p class="text-gray-400 text-sm">Enterprise-grade by default. Bring your own KMS keys and pin data to your region.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BIG QUOTE -->
+<section class="py-24 relative">
+  <div class="max-w-4xl mx-auto px-6 text-center reveal">
+    <svg class="mx-auto mb-6 text-violet-400/40" width="48" height="48" viewBox="0 0 24 24" fill="currentColor"><path d="M9 7H5a3 3 0 0 0-3 3v4a3 3 0 0 0 3 3h2v-3H5v-4h4V7zm12 0h-4a3 3 0 0 0-3 3v4a3 3 0 0 0 3 3h2v-3h-2v-4h4V7z"/></svg>
+    <p class="font-serif italic text-3xl md:text-5xl text-white/90 leading-tight">
+      "We replaced four tools with Nimbus in a weekend. Our PM team finally argues about strategy, not which dashboard is right."
+    </p>
+    <div class="mt-8 flex items-center justify-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500"></div>
+      <div class="text-left">
+        <div class="text-white text-sm font-medium">Priya Shankar</div>
+        <div class="text-gray-500 text-xs">VP Product, Hexagon Labs</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" class="py-32">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center max-w-2xl mx-auto reveal">
+      <div class="chip inline-block rounded-full px-3 py-1 text-xs text-violet-200 mb-4">Pricing</div>
+      <h2 class="text-4xl md:text-5xl font-semibold tracking-tight gradient-text">Simple plans. Honest math.</h2>
+      <p class="text-gray-400 mt-4 text-lg">Per-seat pricing with unlimited events. Cancel any time.</p>
+
+      <div class="mt-8 inline-flex items-center gap-1 p-1 rounded-full glass">
+        <button id="billMonthly" data-testid="billing-monthly" class="px-5 py-2 rounded-full text-sm bg-white text-ink-900 font-medium transition">Monthly</button>
+        <button id="billYearly" data-testid="billing-yearly" class="px-5 py-2 rounded-full text-sm text-gray-300 transition">Yearly <span class="text-violet-300 ml-1">−20%</span></button>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-4 mt-14">
+      <div class="card-hover glass rounded-2xl p-8 reveal">
+        <div class="text-violet-300 text-sm">Starter</div>
+        <div class="mt-4 flex items-end gap-1">
+          <span class="text-5xl font-semibold text-white" data-price data-monthly="0" data-yearly="0">$0</span>
+          <span class="text-gray-500 text-sm pb-2 period-suffix" data-monthly="/mo" data-yearly="/yr">/mo</span>
+        </div>
+        <p class="text-gray-400 text-sm mt-2">Forever-free for hobbyists.</p>
+        <ul class="mt-6 space-y-3 text-sm text-gray-300">
+          <li class="flex gap-2"><span class="text-violet-400">✓</span>1M events / month</li>
+          <li class="flex gap-2"><span class="text-violet-400">✓</span>3 dashboards</li>
+          <li class="flex gap-2"><span class="text-violet-400">✓</span>Community support</li>
+        </ul>
+        <a href="dashboard.html" data-testid="plan-starter" class="mt-8 block text-center w-full glass hover:bg-white/5 text-white font-medium py-3 rounded-xl transition">Start free</a>
+      </div>
+      <div class="relative card-hover rounded-2xl p-8 reveal" style="background: linear-gradient(135deg, rgba(139,92,246,0.18), rgba(124,58,237,0.08)); border: 1px solid rgba(167,139,250,0.4);">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2 chip rounded-full px-3 py-1 text-xs text-violet-100">Most popular</div>
+        <div class="text-violet-200 text-sm">Team</div>
+        <div class="mt-4 flex items-end gap-1">
+          <span class="text-5xl font-semibold text-white" data-price data-monthly="49" data-yearly="39">$49</span>
+          <span class="text-gray-400 text-sm pb-2 period-suffix" data-monthly="/seat/mo" data-yearly="/seat/yr">/seat/mo</span>
+        </div>
+        <p class="text-gray-300 text-sm mt-2">For product teams shipping weekly.</p>
+        <ul class="mt-6 space-y-3 text-sm text-white/90">
+          <li class="flex gap-2"><span class="text-violet-300">✓</span>Unlimited events</li>
+          <li class="flex gap-2"><span class="text-violet-300">✓</span>Unlimited dashboards</li>
+          <li class="flex gap-2"><span class="text-violet-300">✓</span>AI insights & anomalies</li>
+          <li class="flex gap-2"><span class="text-violet-300">✓</span>Slack + email alerts</li>
+        </ul>
+        <a href="dashboard.html" data-testid="plan-team" class="mt-8 block text-center w-full btn-primary text-white font-medium py-3 rounded-xl transition">Start 14-day trial</a>
+      </div>
+      <div class="card-hover glass rounded-2xl p-8 reveal">
+        <div class="text-violet-300 text-sm">Enterprise</div>
+        <div class="mt-4 flex items-end gap-1">
+          <span class="text-5xl font-semibold text-white">Custom</span>
+        </div>
+        <p class="text-gray-400 text-sm mt-2">SOC 2, SSO, dedicated CSM.</p>
+        <ul class="mt-6 space-y-3 text-sm text-gray-300">
+          <li class="flex gap-2"><span class="text-violet-400">✓</span>Everything in Team</li>
+          <li class="flex gap-2"><span class="text-violet-400">✓</span>SAML SSO + SCIM</li>
+          <li class="flex gap-2"><span class="text-violet-400">✓</span>BYO cloud / region pinning</li>
+          <li class="flex gap-2"><span class="text-violet-400">✓</span>99.99% SLA</li>
+        </ul>
+        <button id="openDemoBtn3" data-testid="plan-enterprise" class="mt-8 w-full glass hover:bg-white/5 text-white font-medium py-3 rounded-xl transition">Talk to sales</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CUSTOMERS / TESTIMONIALS -->
+<section id="customers" class="py-32 bg-ink-900/40 border-y border-white/5">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center max-w-2xl mx-auto reveal">
+      <div class="chip inline-block rounded-full px-3 py-1 text-xs text-violet-200 mb-4">Customers</div>
+      <h2 class="text-4xl md:text-5xl font-semibold tracking-tight gradient-text">Loved by people who care about data.</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-4 mt-14">
+      <div class="glass rounded-2xl p-6 reveal">
+        <div class="flex gap-1 text-yellow-400 mb-4">★★★★★</div>
+        <p class="text-gray-300 text-sm leading-relaxed">"The first analytics tool my engineers don't complain about. The AI explanations are genuinely useful."</p>
+        <div class="mt-5 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-rose-400 to-violet-500"></div>
+          <div>
+            <div class="text-white text-sm">Maya Okafor</div>
+            <div class="text-gray-500 text-xs">Head of Data, Polymath</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass rounded-2xl p-6 reveal">
+        <div class="flex gap-1 text-yellow-400 mb-4">★★★★★</div>
+        <p class="text-gray-300 text-sm leading-relaxed">"Cut our weekly reporting time from 6 hours to 12 minutes. Anomaly alerts have saved us twice already."</p>
+        <div class="mt-5 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500"></div>
+          <div>
+            <div class="text-white text-sm">Daniel Reyes</div>
+            <div class="text-gray-500 text-xs">CTO, Northstar</div>
+          </div>
+        </div>
+      </div>
+      <div class="glass rounded-2xl p-6 reveal">
+        <div class="flex gap-1 text-yellow-400 mb-4">★★★★★</div>
+        <p class="text-gray-300 text-sm leading-relaxed">"Onboarding took an afternoon. The warehouse-native model means no broken pipelines at 2am."</p>
+        <div class="mt-5 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-gradient-to-br from-amber-400 to-rose-500"></div>
+          <div>
+            <div class="text-white text-sm">Lin Chen</div>
+            <div class="text-gray-500 text-xs">Founder, Drift Labs</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="py-32">
+  <div class="max-w-3xl mx-auto px-6">
+    <div class="text-center reveal">
+      <div class="chip inline-block rounded-full px-3 py-1 text-xs text-violet-200 mb-4">FAQ</div>
+      <h2 class="text-4xl md:text-5xl font-semibold tracking-tight gradient-text">Questions, answered.</h2>
+    </div>
+    <div class="mt-14 space-y-3">
+      <details class="glass rounded-xl p-5 reveal" data-testid="faq-1">
+        <summary class="flex items-center justify-between text-white font-medium">
+          How long does it take to set up?
+          <span class="faq-icon text-violet-300 text-2xl leading-none">+</span>
+        </summary>
+        <p class="text-gray-400 text-sm mt-3">Most teams are sending events within an hour. If you're warehouse-native, point us at your Snowflake or BigQuery and you're live in minutes.</p>
+      </details>
+      <details class="glass rounded-xl p-5 reveal" data-testid="faq-2">
+        <summary class="flex items-center justify-between text-white font-medium">
+          Do you support self-hosting?
+          <span class="faq-icon text-violet-300 text-2xl leading-none">+</span>
+        </summary>
+        <p class="text-gray-400 text-sm mt-3">Yes. Enterprise plans can deploy Nimbus inside your own VPC on AWS, GCP, or Azure.</p>
+      </details>
+      <details class="glass rounded-xl p-5 reveal" data-testid="faq-3">
+        <summary class="flex items-center justify-between text-white font-medium">
+          What happens after my trial ends?
+          <span class="faq-icon text-violet-300 text-2xl leading-none">+</span>
+        </summary>
+        <p class="text-gray-400 text-sm mt-3">Your data is preserved for 30 days. You can downgrade to Starter or pick up Team / Enterprise without any data migration.</p>
+      </details>
+      <details class="glass rounded-xl p-5 reveal" data-testid="faq-4">
+        <summary class="flex items-center justify-between text-white font-medium">
+          Is my data encrypted?
+          <span class="faq-icon text-violet-300 text-2xl leading-none">+</span>
+        </summary>
+        <p class="text-gray-400 text-sm mt-3">All data is encrypted in transit (TLS 1.3) and at rest (AES-256). Enterprise plans support customer-managed keys.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="py-20 border-y border-white/5">
+  <div class="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+    <div>
+      <div class="text-4xl md:text-5xl font-semibold gradient-text">12B+</div>
+      <div class="text-xs text-gray-500 uppercase tracking-wider mt-2">Events processed daily</div>
+    </div>
+    <div>
+      <div class="text-4xl md:text-5xl font-semibold gradient-text">3,200</div>
+      <div class="text-xs text-gray-500 uppercase tracking-wider mt-2">Active workspaces</div>
+    </div>
+    <div>
+      <div class="text-4xl md:text-5xl font-semibold gradient-text">99.99%</div>
+      <div class="text-xs text-gray-500 uppercase tracking-wider mt-2">Uptime SLA</div>
+    </div>
+    <div>
+      <div class="text-4xl md:text-5xl font-semibold gradient-text">42ms</div>
+      <div class="text-xs text-gray-500 uppercase tracking-wider mt-2">Median query latency</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT / NEWSLETTER -->
+<section class="py-32">
+  <div class="max-w-5xl mx-auto px-6">
+    <div class="relative rounded-3xl overflow-hidden glass p-10 md:p-16 reveal">
+      <div class="absolute -top-32 -right-32 w-96 h-96 bg-violet-600/30 rounded-full blur-[100px]"></div>
+      <div class="relative grid md:grid-cols-2 gap-10 items-center">
+        <div>
+          <h3 class="text-3xl md:text-4xl font-semibold gradient-text">Get the weekly deep-dive.</h3>
+          <p class="text-gray-400 mt-3">One actionable analytics essay every Wednesday. No spam, ever.</p>
+        </div>
+        <form id="newsletterForm" data-testid="newsletter-form" class="flex flex-col sm:flex-row gap-3">
+          <input
+            type="email"
+            id="newsletterEmail"
+            data-testid="newsletter-email"
+            placeholder="you@company.com"
+            required
+            class="flex-1 px-4 py-3.5 rounded-xl glass text-white placeholder-gray-500 focus:outline-none focus:border-violet-400 transition"
+          />
+          <button type="submit" disabled data-testid="newsletter-submit" class="btn-primary text-white font-medium px-6 py-3.5 rounded-xl transition opacity-60 cursor-not-allowed">
+            Subscribe
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="border-t border-white/5 py-12 mt-12">
+  <div class="max-w-7xl mx-auto px-6 grid md:grid-cols-4 gap-8 text-sm">
+    <div>
+      <div class="flex items-center gap-2 mb-3">
+        <div class="w-7 h-7 rounded-md bg-gradient-to-br from-violet-500 to-fuchsia-600"></div>
+        <span class="text-white font-semibold">Nimbus</span>
+      </div>
+      <p class="text-gray-500 text-xs leading-relaxed">Analytics that explain themselves. Made in Brooklyn & Berlin.</p>
+    </div>
+    <div>
+      <div class="text-white font-medium mb-3">Product</div>
+      <ul class="space-y-2 text-gray-500">
+        <li><a href="#features" class="hover:text-white transition">Features</a></li>
+        <li><a href="#pricing" class="hover:text-white transition">Pricing</a></li>
+        <li><a href="dashboard.html" class="hover:text-white transition">Dashboard</a></li>
+        <li><a href="#" class="hover:text-white transition">Changelog</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="text-white font-medium mb-3">Company</div>
+      <ul class="space-y-2 text-gray-500">
+        <li><a href="#" class="hover:text-white transition">About</a></li>
+        <li><a href="#customers" class="hover:text-white transition">Customers</a></li>
+        <li><a href="#" class="hover:text-white transition">Careers</a></li>
+        <li><a href="#" class="hover:text-white transition">Press</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="text-white font-medium mb-3">Legal</div>
+      <ul class="space-y-2 text-gray-500">
+        <li><a href="#" class="hover:text-white transition">Privacy</a></li>
+        <li><a href="#" class="hover:text-white transition">Terms</a></li>
+        <li><a href="#" class="hover:text-white transition">Security</a></li>
+        <li><a href="#" class="hover:text-white transition">DPA</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="max-w-7xl mx-auto px-6 mt-10 pt-6 border-t border-white/5 text-xs text-gray-600 flex justify-between">
+    <span>© 2026 Nimbus Analytics, Inc.</span>
+    <span>Built for teams who measure what matters.</span>
+  </div>
+</footer>
+
+<!-- DEMO MODAL (with intentional 4s loading delay for test demo) -->
+<div id="demoModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+  <div class="modal-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm opacity-0" data-testid="demo-backdrop"></div>
+  <div class="modal-panel relative glass rounded-2xl max-w-md w-full p-8 opacity-0 translate-y-4">
+    <button id="closeDemoBtn" data-testid="demo-close" class="absolute top-4 right-4 text-gray-400 hover:text-white transition">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <div id="demoLoading" class="text-center py-8" data-testid="demo-loading">
+      <div class="inline-block w-12 h-12 border-2 border-violet-300/30 border-t-violet-400 rounded-full animate-spin mb-4"></div>
+      <p class="text-gray-400 text-sm">Preparing your personalized demo…</p>
+    </div>
+    <div id="demoContent" class="hidden">
+      <h3 class="text-2xl font-semibold text-white mb-1">Book your demo</h3>
+      <p class="text-gray-400 text-sm mb-6">A 15-min walkthrough with a product engineer. No slides.</p>
+      <form id="demoForm" data-testid="demo-form" class="space-y-3">
+        <input data-testid="demo-name" required type="text" placeholder="Full name" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-violet-400 transition"/>
+        <input data-testid="demo-email" required type="email" placeholder="Work email" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-violet-400 transition"/>
+        <input data-testid="demo-company" type="text" placeholder="Company" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-violet-400 transition"/>
+        <select data-testid="demo-size" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-violet-400 transition">
+          <option>Team size · 1–10</option>
+          <option>Team size · 11–50</option>
+          <option>Team size · 51–200</option>
+          <option>Team size · 200+</option>
+        </select>
+        <button type="submit" data-testid="demo-submit" class="w-full btn-primary text-white font-medium py-3 rounded-xl transition">
+          Confirm demo
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast glass rounded-xl px-5 py-3 text-sm text-white">
+  <span id="toastMsg">Subscribed!</span>
+</div>
+
+<script>
+  // Nav scroll effect
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 12) nav.classList.add('glass'); else nav.classList.remove('glass');
+  });
+
+  // Reveal on scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Pricing toggle
+  const monthlyBtn = document.getElementById('billMonthly');
+  const yearlyBtn = document.getElementById('billYearly');
+  const setBilling = (mode) => {
+    document.querySelectorAll('[data-price]').forEach(el => {
+      const v = el.dataset[mode];
+      if (v !== undefined) el.textContent = '$' + v;
+    });
+    document.querySelectorAll('.period-suffix').forEach(el => {
+      const s = el.dataset[mode];
+      if (s) el.textContent = s;
+    });
+    if (mode === 'monthly') {
+      monthlyBtn.classList.add('bg-white','text-ink-900','font-medium');
+      monthlyBtn.classList.remove('text-gray-300');
+      yearlyBtn.classList.remove('bg-white','text-ink-900','font-medium');
+      yearlyBtn.classList.add('text-gray-300');
+    } else {
+      yearlyBtn.classList.add('bg-white','text-ink-900','font-medium');
+      yearlyBtn.classList.remove('text-gray-300');
+      monthlyBtn.classList.remove('bg-white','text-ink-900','font-medium');
+      monthlyBtn.classList.add('text-gray-300');
+    }
+  };
+  monthlyBtn.addEventListener('click', () => setBilling('monthly'));
+  yearlyBtn.addEventListener('click', () => setBilling('yearly'));
+
+  // Demo modal
+  const modal = document.getElementById('demoModal');
+  const backdrop = modal.querySelector('.modal-backdrop');
+  const panel = modal.querySelector('.modal-panel');
+  const demoLoading = document.getElementById('demoLoading');
+  const demoContent = document.getElementById('demoContent');
+  const openModal = () => {
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    requestAnimationFrame(() => {
+      backdrop.style.opacity = '1';
+      panel.style.opacity = '1';
+      panel.style.transform = 'translateY(0)';
+    });
+    demoLoading.classList.remove('hidden');
+    demoContent.classList.add('hidden');
+    setTimeout(() => {
+      demoLoading.classList.add('hidden');
+      demoContent.classList.remove('hidden');
+    }, 15000);
+  };
+  const closeModal = () => {
+    backdrop.style.opacity = '0';
+    panel.style.opacity = '0';
+    panel.style.transform = 'translateY(16px)';
+    setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); }, 300);
+  };
+  ['openDemoBtn','openDemoBtn2','openDemoBtn3'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.addEventListener('click', openModal);
+  });
+  document.getElementById('closeDemoBtn').addEventListener('click', closeModal);
+  backdrop.addEventListener('click', closeModal);
+
+  // Demo form submit
+  document.getElementById('demoForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    showToast('Demo booked — check your inbox 👋');
+    closeModal();
+    e.target.reset();
+  });
+
+  // Newsletter
+  document.getElementById('newsletterForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    showToast("Got it! Your first newsletter arrives Wednesday.");
+    e.target.reset();
+  });
+
+  // Toast
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+  function showToast(msg) {
+    toastMsg.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>

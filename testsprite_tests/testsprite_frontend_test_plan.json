@@ -1,0 +1,1021 @@
+[
+  {
+    "id": "TC001",
+    "title": "Enter the live dashboard from the hero primary CTA and wait for KPIs to load",
+    "description": "Verifies a prospect can open the live dashboard from the hero CTA and see KPI cards transition from skeletons to populated values after the intentional delay.",
+    "category": "Hero CTAs",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the primary hero call-to-action to try the live dashboard"
+      },
+      {
+        "type": "action",
+        "description": "Wait for 4 seconds"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify KPI values are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC002",
+    "title": "Book a demo after the intentional loading delay",
+    "description": "Verifies that the demo booking modal transitions from spinner to form after 4 seconds and a successful submission closes the modal and shows confirmation.",
+    "category": "Demo booking modal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Trigger the demo booking modal to open"
+      },
+      {
+        "type": "action",
+        "description": "Wait for 4s"
+      },
+      {
+        "type": "action",
+        "description": "Fill Demo User into the full name field"
+      },
+      {
+        "type": "action",
+        "description": "Fill demo.user+nimbus@example.com into the work email field"
+      },
+      {
+        "type": "action",
+        "description": "Select a valid team size"
+      },
+      {
+        "type": "action",
+        "description": "Submit the demo booking form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the demo modal is closed and a success toast is visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC003",
+    "title": "Navigate across landing sections and open the dashboard from top nav",
+    "description": "Verifies a visitor can use the landing top navigation to reach key sections and then enter the live dashboard successfully.",
+    "category": "Landing page navigation",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the Features navigation link"
+      },
+      {
+        "type": "action",
+        "description": "Click the Pricing navigation link"
+      },
+      {
+        "type": "action",
+        "description": "Click the Customers navigation link"
+      },
+      {
+        "type": "action",
+        "description": "Click the FAQ navigation link"
+      },
+      {
+        "type": "action",
+        "description": "Click the Dashboard navigation link"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the user lands on the dashboard"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC004",
+    "title": "Starter pricing CTA opens the live dashboard",
+    "description": "Verifies that a prospect can use the Starter pricing CTA to reach the dashboard and see the dashboard surface load.",
+    "category": "Pricing plan CTAs",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Scroll to the pricing section"
+      },
+      {
+        "type": "action",
+        "description": "Click the starter plan call-to-action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the user lands on the dashboard"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC005",
+    "title": "Navigate within dashboard sections and return to landing via logo",
+    "description": "Verifies a dashboard user can open the workspace menu, switch between sections, and return to the landing page via the logo.",
+    "category": "Dashboard sidebar navigation",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Click the workspace switcher to open the workspace menu"
+      },
+      {
+        "type": "action",
+        "description": "Click the Overview navigation item"
+      },
+      {
+        "type": "action",
+        "description": "Click the Funnels navigation item"
+      },
+      {
+        "type": "action",
+        "description": "Click the Settings navigation item"
+      },
+      {
+        "type": "action",
+        "description": "Click the logo to go back to the landing page"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the landing page hero section is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC006",
+    "title": "KPI cards show skeletons then populate after the intentional delay",
+    "description": "A dashboard user sees KPI skeleton placeholders on load and then sees KPI values populated after waiting 4 seconds.",
+    "category": "KPI cards (skeleton load)",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify KPI skeleton placeholders are displayed"
+      },
+      {
+        "type": "action",
+        "description": "Wait for 4s"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify KPI cards are populated with metric values"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC007",
+    "title": "Team pricing CTA opens the live dashboard",
+    "description": "Verifies that a prospect can use the Team pricing CTA to reach the dashboard and see the dashboard surface load.",
+    "category": "Pricing plan CTAs",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Scroll to the pricing section"
+      },
+      {
+        "type": "action",
+        "description": "Click the team plan call-to-action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the user lands on the dashboard"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC008",
+    "title": "Delete a user after confirming",
+    "description": "Users can confirm deletion from the delete confirmation modal and the selected user row disappears with a success toast.",
+    "category": "Users table with filters and delete",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Wait for 4s"
+      },
+      {
+        "type": "action",
+        "description": "Select the All users filter"
+      },
+      {
+        "type": "action",
+        "description": "Open the delete confirmation for a user row"
+      },
+      {
+        "type": "action",
+        "description": "Confirm deletion in the modal"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the user row is removed from the table"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a success toast is visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC009",
+    "title": "Open the demo booking modal from the hero secondary CTA and see the form after loading",
+    "description": "Verifies a prospect can open the demo booking modal and the form becomes available after the intentional loading delay.",
+    "category": "Hero CTAs",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Click the secondary hero call-to-action to book a demo"
+      },
+      {
+        "type": "action",
+        "description": "Wait for 4 seconds"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the demo booking form fields are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC010",
+    "title": "Switch between all dashboard date ranges",
+    "description": "A dashboard user can switch between 7d, 30d, 90d, and 12m ranges and the active range updates each time.",
+    "category": "Dashboard date range selector",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Click the 7d time range tab"
+      },
+      {
+        "type": "action",
+        "description": "Click the 30d time range tab"
+      },
+      {
+        "type": "action",
+        "description": "Click the 90d time range tab"
+      },
+      {
+        "type": "action",
+        "description": "Click the 12m time range tab"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the 12m time range tab is the active selection"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC011",
+    "title": "Enterprise pricing CTA opens the demo booking modal",
+    "description": "Verifies that a prospect can open the demo booking modal from the Enterprise pricing CTA and see the initial loading state.",
+    "category": "Pricing plan CTAs",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Scroll to the pricing section"
+      },
+      {
+        "type": "action",
+        "description": "Click the enterprise plan call-to-action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the demo booking modal is open and a loading spinner is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC012",
+    "title": "Filter users to Active",
+    "description": "Users can switch the Users table to the Active filter and the visible rows update accordingly.",
+    "category": "Users table with filters and delete",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Wait for 4s"
+      },
+      {
+        "type": "action",
+        "description": "Select the Active users filter"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the table shows only active users"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC013",
+    "title": "Switch pricing to Monthly and see prices update",
+    "description": "Verifies a visitor can switch the pricing display to monthly billing and the visible prices update accordingly.",
+    "category": "Pricing billing toggle",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Scroll to the pricing section"
+      },
+      {
+        "type": "action",
+        "description": "Select Monthly billing"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify pricing amounts reflect monthly billing"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC014",
+    "title": "Subscribe to the newsletter shows confirmation toast",
+    "description": "Verifies that a prospect can subscribe to the newsletter and receives the expected success confirmation toast.",
+    "category": "Newsletter subscription",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Scroll to the newsletter section"
+      },
+      {
+        "type": "action",
+        "description": "Fill demo.subscriber@example.com into the newsletter email field"
+      },
+      {
+        "type": "action",
+        "description": "Submit the newsletter subscription form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the toast message \"Subscribed! See you Wednesday.\" is visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC015",
+    "title": "Switch chart type across line, bar, and area",
+    "description": "A dashboard user can switch the chart visualization between line, bar, and area and the chart rendering updates accordingly.",
+    "category": "Chart type switcher",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Click the Line chart type control"
+      },
+      {
+        "type": "action",
+        "description": "Click the Bar chart type control"
+      },
+      {
+        "type": "action",
+        "description": "Click the Area chart type control"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the chart displays the area style"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC016",
+    "title": "Switch pricing to Yearly and see prices update",
+    "description": "Verifies a visitor can switch the pricing display to yearly billing and the visible prices update accordingly.",
+    "category": "Pricing billing toggle",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Scroll to the pricing section"
+      },
+      {
+        "type": "action",
+        "description": "Select Yearly billing"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify pricing amounts reflect yearly billing"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC017",
+    "title": "Expand and collapse an FAQ item",
+    "description": "Verifies a visitor can expand an FAQ item to reveal its answer and collapse it again to hide the answer.",
+    "category": "FAQ accordion",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Scroll to the FAQ section"
+      },
+      {
+        "type": "action",
+        "description": "Click an FAQ item summary to expand it"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the FAQ answer content is visible"
+      },
+      {
+        "type": "action",
+        "description": "Click the same FAQ item summary to collapse it"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the FAQ answer content is not visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC018",
+    "title": "Invite a user and see UI feedback/reset",
+    "description": "Users can submit the invite flow and the UI provides feedback and resets the invite state for another invite.",
+    "category": "Users table with filters and delete",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Wait for 4s"
+      },
+      {
+        "type": "action",
+        "description": "Open the invite user flow"
+      },
+      {
+        "type": "action",
+        "description": "Fill a valid email into the invite email field"
+      },
+      {
+        "type": "action",
+        "description": "Submit the invite form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a success toast or confirmation is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the invite input is cleared or the invite UI is reset"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC019",
+    "title": "Dismiss the AI insight card",
+    "description": "Users can dismiss the AI insight panel and it is removed from the dashboard view.",
+    "category": "AI insight card",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Wait for 4s"
+      },
+      {
+        "type": "action",
+        "description": "Dismiss the insight card"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the AI insight card is not visible on the page"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC020",
+    "title": "KPI cards stay populated after interacting with dashboard controls",
+    "description": "After KPI cards populate, a dashboard user can interact with date ranges and KPI values remain populated.",
+    "category": "KPI cards (skeleton load)",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Wait for 4s"
+      },
+      {
+        "type": "action",
+        "description": "Click the 7d time range tab"
+      },
+      {
+        "type": "action",
+        "description": "Click the 30d time range tab"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify KPI cards are populated with metric values"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC021",
+    "title": "Sidebar section highlighting updates when switching sections",
+    "description": "Verifies the active state in the sidebar updates when navigating between dashboard sections.",
+    "category": "Dashboard sidebar navigation",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Click the Overview navigation item"
+      },
+      {
+        "type": "action",
+        "description": "Click the Funnels navigation item"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the Funnels navigation item is visually indicated as active"
+      },
+      {
+        "type": "action",
+        "description": "Click the Settings navigation item"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the Settings navigation item is visually indicated as active"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC022",
+    "title": "Create a new dashboard from the top actions",
+    "description": "Users can create a new dashboard and the UI reflects that a new dashboard was added or created.",
+    "category": "Dashboard export and new dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Wait for 4s"
+      },
+      {
+        "type": "action",
+        "description": "Trigger the new dashboard action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the UI indicates a new dashboard was created or added"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC023",
+    "title": "Trigger export UI response",
+    "description": "Users can initiate an export from the dashboard and the UI shows an export-started response.",
+    "category": "Dashboard export and new dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Wait for 4s"
+      },
+      {
+        "type": "action",
+        "description": "Trigger the export action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify an export initiated indicator or toast is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC024",
+    "title": "Global search retains typed query",
+    "description": "Verifies a dashboard user can type into the global search field and the value remains in the input.",
+    "category": "Dashboard top bar actions",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Fill \"retention cohort\" into the global search field"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the global search field contains \"retention cohort\""
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC025",
+    "title": "Cancel a user deletion and keep the row",
+    "description": "Users can cancel out of the delete confirmation modal and the user remains in the table.",
+    "category": "Users table with filters and delete",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Wait for 4s"
+      },
+      {
+        "type": "action",
+        "description": "Open the delete confirmation for a user row"
+      },
+      {
+        "type": "action",
+        "description": "Cancel deletion in the modal"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the delete confirmation modal is not visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the user row still exists in the table"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC026",
+    "title": "Date range selection remains stable under repeated toggling",
+    "description": "A dashboard user can repeatedly toggle date ranges without the UI breaking and the final selection remains active.",
+    "category": "Dashboard date range selector",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Click the 7d time range tab"
+      },
+      {
+        "type": "action",
+        "description": "Click the 30d time range tab"
+      },
+      {
+        "type": "action",
+        "description": "Click the 7d time range tab"
+      },
+      {
+        "type": "action",
+        "description": "Click the 90d time range tab"
+      },
+      {
+        "type": "action",
+        "description": "Click the 12m time range tab"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the 12m time range tab is the active selection"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC027",
+    "title": "Workspace switcher menu can be opened and dismissed",
+    "description": "Verifies the workspace switcher menu opens and can be dismissed without navigating away or breaking the sidebar.",
+    "category": "Dashboard sidebar navigation",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Click the workspace switcher to open the workspace menu"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the workspace menu is visible"
+      },
+      {
+        "type": "action",
+        "description": "Click outside the workspace menu to dismiss it"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the workspace menu is not visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC028",
+    "title": "Open and close notifications panel",
+    "description": "Verifies a dashboard user can open notifications UI and dismiss it using normal interactions.",
+    "category": "Dashboard top bar actions",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Click the notifications control"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the notifications UI is visible"
+      },
+      {
+        "type": "action",
+        "description": "Click outside the notifications UI to dismiss it"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the notifications UI is not visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC029",
+    "title": "Demo booking form validates required fields",
+    "description": "Verifies that submitting the demo booking form with missing required inputs shows a validation error and does not complete submission.",
+    "category": "Demo booking modal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Trigger the demo booking modal to open"
+      },
+      {
+        "type": "action",
+        "description": "Wait for 4s"
+      },
+      {
+        "type": "action",
+        "description": "Submit the demo booking form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a form validation error is visible and the demo modal remains open"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC030",
+    "title": "Ask AI control triggers UI state change",
+    "description": "Verifies clicking the Ask AI control produces a visible UI change that indicates the action was triggered.",
+    "category": "Dashboard top bar actions",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Click the Ask AI control"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify an AI-related UI element becomes visible or changes state"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC031",
+    "title": "Chart type switching remains stable under repeated toggling",
+    "description": "A dashboard user can repeatedly toggle chart types without breaking the UI and the final selected type is applied.",
+    "category": "Chart type switcher",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Click the Line chart type control"
+      },
+      {
+        "type": "action",
+        "description": "Click the Bar chart type control"
+      },
+      {
+        "type": "action",
+        "description": "Click the Line chart type control"
+      },
+      {
+        "type": "action",
+        "description": "Click the Area chart type control"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the chart displays the area style"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC032",
+    "title": "Delete cancellation via backdrop keeps the row",
+    "description": "Users can dismiss the delete confirmation via the backdrop and the user remains unchanged in the table.",
+    "category": "Users table with filters and delete",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /dashboard.html"
+      },
+      {
+        "type": "action",
+        "description": "Wait for 4s"
+      },
+      {
+        "type": "action",
+        "description": "Open the delete confirmation for a user row"
+      },
+      {
+        "type": "action",
+        "description": "Click the delete modal backdrop"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the delete confirmation modal is not visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the user row still exists in the table"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC033",
+    "title": "Switch between multiple FAQ items without breaking visibility state",
+    "description": "Verifies expanding one FAQ item and then another results in answers displaying correctly without UI breaking.",
+    "category": "FAQ accordion",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Scroll to the FAQ section"
+      },
+      {
+        "type": "action",
+        "description": "Click the first FAQ item summary to expand it"
+      },
+      {
+        "type": "action",
+        "description": "Click a different FAQ item summary to expand it"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify at least one FAQ answer content is visible"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC034",
+    "title": "Dismiss demo modal without submitting",
+    "description": "Verifies that a prospect can close the demo booking modal without submission and return to the landing page state.",
+    "category": "Demo booking modal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Trigger the demo booking modal to open"
+      },
+      {
+        "type": "action",
+        "description": "Click the modal close control"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the demo booking modal is closed"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC035",
+    "title": "Dismiss demo modal via backdrop before load completes",
+    "description": "Verifies that the demo booking modal can be dismissed via backdrop while still showing the loading spinner and the modal closes reliably.",
+    "category": "Demo booking modal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /"
+      },
+      {
+        "type": "action",
+        "description": "Trigger the demo booking modal to open"
+      },
+      {
+        "type": "action",
+        "description": "Click the modal backdrop"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the demo booking modal is closed"
+      }
+    ],
+    "priority": "Low"
+  }
+]

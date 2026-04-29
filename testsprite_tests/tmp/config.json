@@ -1,0 +1,24 @@
+{
+  "status": "commited",
+  "type": "frontend",
+  "scope": "codebase",
+  "localEndpoint": "http://localhost:5173",
+  "executionArgs": {
+    "projectName": "test",
+    "projectPath": "/Users/jehoashy/Documents/test",
+    "testIds": [
+      "TC001",
+      "TC002",
+      "TC014",
+      "TC017",
+      "TC024"
+    ],
+    "additionalInstruction": "Static site — no auth. The Book a demo modal has an intentional 4-second loading delay before the form renders; wait for it. No backend, assert via toasts and DOM updates.",
+    "serverMode": "production",
+    "envs": {
+      "API_KEY": "sk-user-JXBBNj0-Gp5_BWznPS89M1ZdJBVDRuvE0waP5AMwTE9xA7_apsy4mey6cmq26CyW_tUCeDtzOZWPPf-hVEpJJSXgrADT4TX_5F9Xq1UTHAXUVOSKdRZivkJrdAEmRwBTC8c"
+    }
+  },
+  "serverPort": 50003,
+  "proxy": "http://d816a8ac-8abf-44f8-8ac2-fc410e2c75fd:BRzb9bAdJboDxiTRCcBS9ligFblk6pUu@tun.testsprite.com:8080"
+}

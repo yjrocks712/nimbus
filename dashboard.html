@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nimbus — Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Instrument+Serif&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: { extend: {
+      fontFamily: { sans: ['Inter', 'system-ui'], serif: ['"Instrument Serif"', 'serif'] },
+      animation: { 'shimmer': 'shimmer 2.4s linear infinite', 'fade-in': 'fadeIn .5s ease-out both' },
+      keyframes: {
+        shimmer: { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
+        fadeIn: { '0%': { opacity: 0, transform: 'translateY(8px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+      }
+    }}
+  };
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background: #070711; color: #e5e7eb; }
+  .glass { background: rgba(17,17,31,0.6); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); }
+  .card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); transition: border-color .3s ease, transform .3s ease; }
+  .card:hover { border-color: rgba(167,139,250,0.3); }
+  .btn-primary { background: linear-gradient(135deg, #8b5cf6, #6d28d9); box-shadow: 0 10px 30px -10px rgba(139,92,246,0.6); }
+  .skeleton { background: linear-gradient(90deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.04) 100%); background-size: 200% 100%; animation: shimmer 2.4s linear infinite; }
+  .gradient-text { background: linear-gradient(135deg, #fff, #c4b5fd); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .tab-active { background: rgba(139,92,246,0.15); color: #ddd6fe; border-color: rgba(167,139,250,0.4) !important; }
+  .row-hover:hover { background: rgba(139,92,246,0.05); }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); transition: transform .4s ease, opacity .4s ease; opacity: 0; z-index: 100; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .modal-backdrop { transition: opacity .3s ease; }
+  .modal-panel { transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .3s ease; }
+  .grid-bg { background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 56px 56px; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
+</style>
+</head>
+<body class="min-h-screen overflow-x-hidden">
+
+<div class="absolute inset-0 grid-bg opacity-50 pointer-events-none"></div>
+<div class="absolute top-0 left-1/3 w-[500px] h-[500px] bg-violet-600/15 rounded-full blur-[120px] pointer-events-none"></div>
+
+<div class="relative flex min-h-screen">
+  <!-- SIDEBAR -->
+  <aside class="hidden lg:flex flex-col w-64 border-r border-white/5 p-5 sticky top-0 h-screen">
+    <a href="index.html" class="flex items-center gap-2 mb-8" data-testid="logo-home">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4"><path d="M3 17l6-6 4 4 8-8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="text-white font-semibold">Nimbus</span>
+    </a>
+
+    <div class="text-xs uppercase tracking-wider text-gray-500 mb-2 px-3">Workspace</div>
+    <div class="relative mb-6">
+      <button id="workspaceBtn" data-testid="workspace-switch" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg glass hover:bg-white/5 transition">
+        <div class="w-6 h-6 rounded bg-gradient-to-br from-amber-400 to-rose-500"></div>
+        <span class="text-sm text-white flex-1 text-left">Acme Inc.</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div id="workspaceMenu" data-testid="workspace-menu" class="hidden absolute left-0 right-0 top-12 glass rounded-xl p-2 shadow-2xl z-40">
+        <div class="px-3 py-2 rounded-lg bg-violet-500/15 text-violet-200 text-sm flex items-center gap-2">
+          <div class="w-5 h-5 rounded bg-gradient-to-br from-amber-400 to-rose-500"></div>
+          Acme Inc.
+        </div>
+        <div class="px-3 py-2 rounded-lg hover:bg-white/5 cursor-pointer text-sm text-gray-300 flex items-center gap-2 transition">
+          <div class="w-5 h-5 rounded bg-gradient-to-br from-cyan-400 to-blue-500"></div>
+          Hexagon Labs
+        </div>
+        <div class="px-3 py-2 rounded-lg hover:bg-white/5 cursor-pointer text-sm text-gray-300 flex items-center gap-2 transition">
+          <div class="w-5 h-5 rounded bg-gradient-to-br from-emerald-400 to-cyan-500"></div>
+          Drift Labs
+        </div>
+        <div class="border-t border-white/5 my-1"></div>
+        <div class="px-3 py-2 rounded-lg hover:bg-white/5 cursor-pointer text-sm text-gray-400 transition">+ Create workspace</div>
+      </div>
+    </div>
+
+    <nav class="space-y-1 text-sm">
+      <a href="#" data-testid="nav-overview" class="flex items-center gap-3 px-3 py-2 rounded-lg bg-violet-500/15 text-violet-200">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2 4 4 8-8 4 4"/></svg> Overview
+      </a>
+      <a href="#" data-testid="nav-funnels" class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18l-7 9v5l-4 2v-7L3 4z"/></svg> Funnels
+      </a>
+      <a href="#" data-testid="nav-cohorts" class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 014-4h4a4 4 0 014 4v2"/><circle cx="17" cy="11" r="3"/></svg> Cohorts
+      </a>
+      <a href="#" data-testid="nav-events" class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7v8l10-12h-7V2z"/></svg> Events
+      </a>
+      <a href="#" data-testid="nav-alerts" class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg> Alerts
+        <span class="ml-auto text-xs px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300">3</span>
+      </a>
+      <a href="#" data-testid="nav-settings" class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h0a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51h0a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v0a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg> Settings
+      </a>
+    </nav>
+
+    <div class="mt-auto">
+      <div class="glass rounded-xl p-4 text-xs">
+        <div class="flex items-center gap-2 mb-2">
+          <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+          <span class="text-gray-400">14 days left in trial</span>
+        </div>
+        <button data-testid="upgrade-cta" class="w-full mt-2 btn-primary text-white font-medium py-2 rounded-lg transition text-xs">Upgrade plan</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="flex-1 min-w-0">
+    <!-- Topbar -->
+    <header class="sticky top-0 z-40 glass border-b border-white/5 px-6 py-4 flex items-center gap-4">
+      <div class="flex-1 max-w-md relative">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input data-testid="global-search" type="text" placeholder="Search dashboards, events, users…" class="w-full pl-10 pr-4 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-violet-400 transition"/>
+      </div>
+      <button data-testid="ask-ai" class="hidden md:flex items-center gap-2 px-3 py-2 rounded-lg glass hover:bg-white/5 text-sm text-gray-300 transition">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zM12 8v4M12 16h.01"/></svg>
+        Ask Nimbus AI
+      </button>
+      <div class="relative">
+        <button id="notifBtn" data-testid="notifications" class="relative p-2 rounded-lg hover:bg-white/5 transition text-gray-400 hover:text-white">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/></svg>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-400"></span>
+        </button>
+        <div id="notifPanel" data-testid="notifications-panel" class="hidden absolute right-0 top-12 w-80 glass rounded-xl p-3 shadow-2xl z-50">
+          <div class="text-xs uppercase tracking-wider text-gray-500 px-2 py-1.5">Notifications</div>
+          <div class="space-y-1">
+            <div class="px-3 py-2.5 rounded-lg hover:bg-white/5 transition cursor-pointer">
+              <div class="text-sm text-white">Anomaly detected on signups</div>
+              <div class="text-xs text-gray-500 mt-0.5">2 min ago</div>
+            </div>
+            <div class="px-3 py-2.5 rounded-lg hover:bg-white/5 transition cursor-pointer">
+              <div class="text-sm text-white">Weekly digest is ready</div>
+              <div class="text-xs text-gray-500 mt-0.5">1 hr ago</div>
+            </div>
+            <div class="px-3 py-2.5 rounded-lg hover:bg-white/5 transition cursor-pointer">
+              <div class="text-sm text-white">Maya invited you to a dashboard</div>
+              <div class="text-xs text-gray-500 mt-0.5">Yesterday</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="w-9 h-9 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500"></div>
+    </header>
+
+    <div class="p-6 md:p-8 max-w-7xl">
+      <!-- Page header -->
+      <div class="flex items-end justify-between flex-wrap gap-4 mb-8">
+        <div>
+          <h1 id="pageTitle" data-testid="page-title" class="text-3xl font-semibold gradient-text">Overview</h1>
+          <p id="pageSubtitle" class="text-gray-400 text-sm mt-1">Live metrics across your product. Updated 4 seconds ago.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1 p-1 rounded-lg glass">
+            <button data-testid="range-7d" class="range-btn px-3 py-1.5 text-xs rounded-md text-gray-400 hover:text-white transition">7d</button>
+            <button data-testid="range-30d" class="range-btn tab-active px-3 py-1.5 text-xs rounded-md transition" data-active>30d</button>
+            <button data-testid="range-90d" class="range-btn px-3 py-1.5 text-xs rounded-md text-gray-400 hover:text-white transition">90d</button>
+            <button data-testid="range-12m" class="range-btn px-3 py-1.5 text-xs rounded-md text-gray-400 hover:text-white transition">12m</button>
+          </div>
+          <button data-testid="export-btn" class="px-3 py-2 rounded-lg glass hover:bg-white/5 text-xs text-gray-300 transition flex items-center gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            Export
+          </button>
+          <button data-testid="new-dashboard" class="px-3 py-2 rounded-lg btn-primary text-white text-xs font-medium transition flex items-center gap-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            New dashboard
+          </button>
+        </div>
+      </div>
+
+      <!-- Overview section (default) -->
+      <div id="section-overview" class="section-panel">
+      <!-- KPI cards -->
+      <div id="kpiGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <!-- Skeletons rendered initially; replaced after 4s -->
+        <div class="card rounded-xl p-5 h-28 skeleton" data-testid="kpi-skel-1"></div>
+        <div class="card rounded-xl p-5 h-28 skeleton" data-testid="kpi-skel-2"></div>
+        <div class="card rounded-xl p-5 h-28 skeleton" data-testid="kpi-skel-3"></div>
+        <div class="card rounded-xl p-5 h-28 skeleton" data-testid="kpi-skel-4"></div>
+      </div>
+
+      <!-- Chart -->
+      <div class="grid lg:grid-cols-3 gap-4 mb-6">
+        <div class="card rounded-xl p-5 lg:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <div class="text-white font-medium">Activations · last 30 days</div>
+              <div class="text-xs text-gray-500">Tracking goal: 50k MAU</div>
+            </div>
+            <div class="flex items-center gap-1 p-1 rounded-lg glass">
+              <button data-testid="chart-line" class="chart-btn tab-active px-3 py-1 text-xs rounded-md transition" data-active>Line</button>
+              <button data-testid="chart-bar" class="chart-btn px-3 py-1 text-xs rounded-md text-gray-400 hover:text-white transition">Bar</button>
+              <button data-testid="chart-area" class="chart-btn px-3 py-1 text-xs rounded-md text-gray-400 hover:text-white transition">Area</button>
+            </div>
+          </div>
+          <svg viewBox="0 0 600 200" class="w-full h-56">
+            <defs>
+              <linearGradient id="lg2" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.4"/>
+                <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="grid-line" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0%" stop-color="rgba(255,255,255,0.05)"/>
+                <stop offset="100%" stop-color="rgba(255,255,255,0.05)"/>
+              </linearGradient>
+            </defs>
+            <g stroke="rgba(255,255,255,0.05)" stroke-width="1">
+              <line x1="0" y1="50" x2="600" y2="50"/>
+              <line x1="0" y1="100" x2="600" y2="100"/>
+              <line x1="0" y1="150" x2="600" y2="150"/>
+            </g>
+            <path d="M0,160 C50,140 100,80 150,90 C200,100 250,40 300,50 C350,60 400,120 450,100 C500,80 550,30 600,40 L600,200 L0,200 Z" fill="url(#lg2)"/>
+            <path d="M0,160 C50,140 100,80 150,90 C200,100 250,40 300,50 C350,60 400,120 450,100 C500,80 550,30 600,40" stroke="#a78bfa" stroke-width="2.5" fill="none"/>
+            <g fill="#a78bfa">
+              <circle cx="0" cy="160" r="3"/><circle cx="150" cy="90" r="3"/>
+              <circle cx="300" cy="50" r="3"/><circle cx="450" cy="100" r="3"/><circle cx="600" cy="40" r="3"/>
+            </g>
+          </svg>
+          <div class="flex justify-between text-xs text-gray-500 mt-2">
+            <span>Apr 1</span><span>Apr 8</span><span>Apr 15</span><span>Apr 22</span><span>Apr 29</span>
+          </div>
+        </div>
+
+        <div class="card rounded-xl p-5">
+          <div class="text-white font-medium mb-4">Top events</div>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-gray-300">page_view</span>
+                <span class="text-gray-400">412k</span>
+              </div>
+              <div class="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500" style="width: 92%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-gray-300">signup_completed</span>
+                <span class="text-gray-400">38k</span>
+              </div>
+              <div class="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500" style="width: 64%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-gray-300">checkout_started</span>
+                <span class="text-gray-400">21k</span>
+              </div>
+              <div class="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500" style="width: 48%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-gray-300">subscription_active</span>
+                <span class="text-gray-400">12k</span>
+              </div>
+              <div class="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500" style="width: 32%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="text-gray-300">workspace_invited</span>
+                <span class="text-gray-400">6.2k</span>
+              </div>
+              <div class="h-1.5 bg-white/5 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500" style="width: 18%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Insights banner -->
+      <div id="aiInsightCard" data-testid="ai-insight-card" class="card rounded-xl p-5 mb-6 border-violet-400/30 bg-gradient-to-br from-violet-500/10 to-transparent">
+        <div class="flex items-start gap-4">
+          <div class="w-10 h-10 rounded-lg bg-violet-500/20 flex items-center justify-center text-violet-300 shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-xs uppercase tracking-wider text-violet-300">AI Insight · just now</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300">Anomaly</span>
+            </div>
+            <p class="text-white/90 text-sm leading-relaxed">
+              Signups dropped <span class="text-rose-300 font-medium">23% below trend</span> in the last 6 hours. The drop correlates strongly with a spike in <code class="text-violet-300 bg-white/5 px-1 rounded">checkout_error</code> events on Safari 17.4. <a href="#" class="text-violet-300 underline">Investigate</a>.
+            </p>
+          </div>
+          <button data-testid="dismiss-insight" aria-label="Dismiss insight" title="Dismiss insight" class="text-gray-500 hover:text-white transition px-2 py-1">
+            <span class="sr-only">Dismiss</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" pointer-events="none"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Users table -->
+      <div class="card rounded-xl overflow-hidden mb-6">
+        <div class="flex items-center justify-between p-5 border-b border-white/5">
+          <div>
+            <div class="text-white font-medium">Recent users</div>
+            <div class="text-xs text-gray-500">Showing the latest 6 of 48,210</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 p-1 rounded-lg glass">
+              <button data-testid="filter-all" class="filter-btn tab-active px-3 py-1 text-xs rounded-md transition" data-active>All</button>
+              <button data-testid="filter-active" class="filter-btn px-3 py-1 text-xs rounded-md text-gray-400 hover:text-white transition">Active</button>
+              <button data-testid="filter-churned" class="filter-btn px-3 py-1 text-xs rounded-md text-gray-400 hover:text-white transition">Churned</button>
+            </div>
+            <button data-testid="invite-user" class="px-3 py-1.5 rounded-md glass hover:bg-white/5 text-xs text-gray-300 transition">+ Invite</button>
+          </div>
+        </div>
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-xs text-gray-500 uppercase tracking-wider">
+              <th class="text-left font-medium px-5 py-3">User</th>
+              <th class="text-left font-medium px-5 py-3 hidden md:table-cell">Plan</th>
+              <th class="text-left font-medium px-5 py-3 hidden md:table-cell">Last active</th>
+              <th class="text-left font-medium px-5 py-3">Status</th>
+              <th class="px-5 py-3"></th>
+            </tr>
+          </thead>
+          <tbody id="usersTable" class="divide-y divide-white/5">
+            <!-- rows injected -->
+          </tbody>
+        </table>
+      </div>
+
+      </div><!-- /#section-overview -->
+
+      <!-- Funnels section -->
+      <div id="section-funnels" class="section-panel hidden">
+        <div class="card rounded-xl p-6 mb-4">
+          <div class="text-white font-medium mb-4">Signup → Activation funnel</div>
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-sm mb-2"><span class="text-gray-300">Visited landing page</span><span class="text-white">100%</span></div>
+              <div class="h-3 bg-white/5 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500" style="width:100%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-2"><span class="text-gray-300">Started signup</span><span class="text-white">42%</span></div>
+              <div class="h-3 bg-white/5 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500" style="width:42%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-2"><span class="text-gray-300">Completed signup</span><span class="text-white">28%</span></div>
+              <div class="h-3 bg-white/5 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500" style="width:28%"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-sm mb-2"><span class="text-gray-300">Activated</span><span class="text-white">19%</span></div>
+              <div class="h-3 bg-white/5 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-violet-400 to-fuchsia-500" style="width:19%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cohorts section -->
+      <div id="section-cohorts" class="section-panel hidden">
+        <div class="card rounded-xl p-6">
+          <div class="text-white font-medium mb-4">Weekly retention cohorts</div>
+          <div class="grid grid-cols-7 gap-1 text-xs">
+            <div class="text-gray-500">Week</div><div class="text-gray-500 text-center">W0</div><div class="text-gray-500 text-center">W1</div><div class="text-gray-500 text-center">W2</div><div class="text-gray-500 text-center">W3</div><div class="text-gray-500 text-center">W4</div><div class="text-gray-500 text-center">W5</div>
+            <div class="text-gray-400">Apr 1</div><div class="rounded bg-violet-500/80 text-white text-center py-2">100%</div><div class="rounded bg-violet-500/60 text-white text-center py-2">68%</div><div class="rounded bg-violet-500/45 text-white text-center py-2">52%</div><div class="rounded bg-violet-500/35 text-white text-center py-2">41%</div><div class="rounded bg-violet-500/25 text-white text-center py-2">34%</div><div class="rounded bg-violet-500/20 text-white text-center py-2">29%</div>
+            <div class="text-gray-400">Apr 8</div><div class="rounded bg-violet-500/80 text-white text-center py-2">100%</div><div class="rounded bg-violet-500/60 text-white text-center py-2">71%</div><div class="rounded bg-violet-500/45 text-white text-center py-2">55%</div><div class="rounded bg-violet-500/35 text-white text-center py-2">44%</div><div class="rounded bg-violet-500/25 text-white text-center py-2">37%</div><div class="rounded bg-white/5 text-gray-600 text-center py-2">—</div>
+            <div class="text-gray-400">Apr 15</div><div class="rounded bg-violet-500/80 text-white text-center py-2">100%</div><div class="rounded bg-violet-500/60 text-white text-center py-2">74%</div><div class="rounded bg-violet-500/45 text-white text-center py-2">58%</div><div class="rounded bg-violet-500/35 text-white text-center py-2">46%</div><div class="rounded bg-white/5 text-gray-600 text-center py-2">—</div><div class="rounded bg-white/5 text-gray-600 text-center py-2">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Events section -->
+      <div id="section-events" class="section-panel hidden">
+        <div class="card rounded-xl overflow-hidden">
+          <div class="p-5 border-b border-white/5"><div class="text-white font-medium">Recent events</div></div>
+          <table class="w-full text-sm">
+            <thead><tr class="text-xs text-gray-500 uppercase tracking-wider">
+              <th class="text-left font-medium px-5 py-3">Event</th><th class="text-left font-medium px-5 py-3">User</th><th class="text-left font-medium px-5 py-3">Time</th>
+            </tr></thead>
+            <tbody class="divide-y divide-white/5">
+              <tr><td class="px-5 py-3 text-violet-300 font-mono text-xs">page_view</td><td class="px-5 py-3 text-gray-300">maya@polymath.io</td><td class="px-5 py-3 text-gray-500">2s ago</td></tr>
+              <tr><td class="px-5 py-3 text-violet-300 font-mono text-xs">checkout_started</td><td class="px-5 py-3 text-gray-300">d@northstar.app</td><td class="px-5 py-3 text-gray-500">8s ago</td></tr>
+              <tr><td class="px-5 py-3 text-violet-300 font-mono text-xs">subscription_active</td><td class="px-5 py-3 text-gray-300">lin@driftlabs.dev</td><td class="px-5 py-3 text-gray-500">14s ago</td></tr>
+              <tr><td class="px-5 py-3 text-violet-300 font-mono text-xs">signup_completed</td><td class="px-5 py-3 text-gray-300">aisha@vellum.so</td><td class="px-5 py-3 text-gray-500">31s ago</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Alerts section -->
+      <div id="section-alerts" class="section-panel hidden">
+        <div class="card rounded-xl p-5 mb-3 border-rose-400/30 bg-gradient-to-br from-rose-500/10 to-transparent">
+          <div class="text-xs text-rose-300 uppercase tracking-wider mb-1">Critical · 4 min ago</div>
+          <div class="text-white">Signups dropped 23% below trend</div>
+          <div class="text-sm text-gray-400 mt-1">Correlated with checkout_error spike on Safari 17.4</div>
+        </div>
+        <div class="card rounded-xl p-5 mb-3">
+          <div class="text-xs text-amber-300 uppercase tracking-wider mb-1">Warning · 1 hr ago</div>
+          <div class="text-white">API p99 latency above 800ms</div>
+          <div class="text-sm text-gray-400 mt-1">us-east-1, sustained for 12 minutes</div>
+        </div>
+        <div class="card rounded-xl p-5">
+          <div class="text-xs text-gray-400 uppercase tracking-wider mb-1">Info · Yesterday</div>
+          <div class="text-white">Weekly digest is ready</div>
+        </div>
+      </div>
+
+      <!-- Settings section -->
+      <div id="section-settings" class="section-panel hidden">
+        <div class="card rounded-xl p-6 mb-4">
+          <div class="text-white font-medium mb-4">Workspace</div>
+          <label class="block text-xs text-gray-500 mb-1">Name</label>
+          <input class="w-full px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white" value="Acme Inc."/>
+          <label class="block text-xs text-gray-500 mb-1 mt-4">Region</label>
+          <select class="w-full px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-white"><option>us-east-1</option><option>eu-west-1</option><option>ap-south-1</option></select>
+        </div>
+        <div class="card rounded-xl p-6">
+          <div class="text-white font-medium mb-4">Danger zone</div>
+          <button class="px-4 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-sm transition">Delete workspace</button>
+        </div>
+      </div>
+
+      <!-- Footer status -->
+      <div class="flex items-center justify-between text-xs text-gray-500 pt-4">
+        <div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>All systems operational</div>
+        <div>Region: us-east-1 · v2.14.3</div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Ask AI panel -->
+<div id="askAiPanel" data-testid="ask-ai-panel" class="fixed top-0 right-0 h-full w-full max-w-md hidden z-[55]">
+  <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" id="askAiBackdrop"></div>
+  <div class="relative h-full glass border-l border-white/10 p-6 flex flex-col">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="text-lg font-semibold text-white">Ask Nimbus AI</h3>
+      <button id="askAiClose" data-testid="ask-ai-close" class="text-gray-400 hover:text-white transition">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="text-gray-400 text-sm mb-4">Ask anything about your product data.</p>
+    <textarea data-testid="ask-ai-input" placeholder="e.g. Why did signups drop yesterday?" class="w-full h-32 px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white text-sm placeholder-gray-500 focus:outline-none focus:border-violet-400 transition"></textarea>
+    <button data-testid="ask-ai-submit" class="mt-3 btn-primary text-white text-sm font-medium py-2.5 rounded-xl transition">Send</button>
+  </div>
+</div>
+
+<!-- Invite user modal -->
+<div id="inviteModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+  <div class="modal-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm opacity-0" data-testid="invite-backdrop"></div>
+  <div class="modal-panel relative glass rounded-2xl max-w-sm w-full p-7 opacity-0 translate-y-4">
+    <h3 class="text-lg font-semibold text-white mb-1">Invite teammate</h3>
+    <p class="text-gray-400 text-sm mb-5">They'll get an email with a join link.</p>
+    <form id="inviteForm" data-testid="invite-form" class="space-y-3">
+      <input data-testid="invite-email" required type="email" placeholder="teammate@company.com" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-violet-400 transition"/>
+      <select data-testid="invite-role" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white focus:outline-none focus:border-violet-400 transition">
+        <option>Role · Admin</option>
+        <option>Role · Editor</option>
+        <option>Role · Viewer</option>
+      </select>
+      <div class="flex gap-2 justify-end pt-1">
+        <button type="button" id="inviteCancel" data-testid="invite-cancel" class="px-4 py-2 rounded-lg glass hover:bg-white/5 text-sm text-gray-300 transition">Cancel</button>
+        <button type="submit" data-testid="invite-submit" class="px-4 py-2 rounded-lg btn-primary text-white text-sm font-medium transition">Send invite</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete confirm modal -->
+<div id="deleteModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4">
+  <div class="modal-backdrop absolute inset-0 bg-black/70 backdrop-blur-sm opacity-0" data-testid="delete-backdrop"></div>
+  <div class="modal-panel relative glass rounded-2xl max-w-sm w-full p-7 opacity-0 translate-y-4">
+    <h3 class="text-lg font-semibold text-white mb-1">Remove user?</h3>
+    <p class="text-gray-400 text-sm mb-5">This will revoke <span id="deleteUserName" class="text-white">this user</span>'s access and delete their session data. This action cannot be undone.</p>
+    <div class="flex gap-2 justify-end">
+      <button id="deleteCancel" data-testid="delete-cancel" class="px-4 py-2 rounded-lg glass hover:bg-white/5 text-sm text-gray-300 transition">Cancel</button>
+      <button id="deleteConfirm" data-testid="delete-confirm" class="px-4 py-2 rounded-lg bg-rose-500/90 hover:bg-rose-500 text-white text-sm font-medium transition">Remove</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast glass rounded-xl px-5 py-3 text-sm text-white"><span id="toastMsg"></span></div>
+
+<script>
+  // KPI data — populated after the dashboard finishes loading
+  const kpis = [
+    { label: 'MRR', value: '$284,120', delta: '+12.4%', up: true },
+    { label: 'Active users', value: '48,210', delta: '+3.1%', up: true },
+    { label: 'Churn', value: '1.8%', delta: '+0.2%', up: false },
+    { label: 'Avg. session', value: '7m 24s', delta: '+0.9%', up: true },
+  ];
+  setTimeout(() => {
+    const grid = document.getElementById('kpiGrid');
+    grid.innerHTML = kpis.map((k, i) => `
+      <div class="card rounded-xl p-5 animate-fade-in" data-testid="kpi-${i}" style="animation-delay:${i*60}ms">
+        <div class="text-xs text-gray-500">${k.label}</div>
+        <div class="text-2xl font-semibold text-white mt-2">${k.value}</div>
+        <div class="text-xs ${k.up ? 'text-emerald-400' : 'text-rose-400'} mt-1 flex items-center gap-1">
+          ${k.up ? '↑' : '↓'} ${k.delta}
+          <span class="text-gray-500 ml-1">vs. prior period</span>
+        </div>
+      </div>
+    `).join('');
+  }, 4000);
+
+  // Users table
+  const allUsers = [
+    { name: 'Maya Okafor', email: 'maya@polymath.io', plan: 'Team', last: '2 min ago', status: 'active' },
+    { name: 'Daniel Reyes', email: 'd@northstar.app', plan: 'Enterprise', last: '14 min ago', status: 'active' },
+    { name: 'Lin Chen', email: 'lin@driftlabs.dev', plan: 'Team', last: '1 hr ago', status: 'active' },
+    { name: 'Priya Shankar', email: 'priya@hexagon.co', plan: 'Enterprise', last: '3 hr ago', status: 'active' },
+    { name: 'Tom Mertens', email: 'tom@oldworks.com', plan: 'Starter', last: '12 days ago', status: 'churned' },
+    { name: 'Aisha Khan', email: 'aisha@vellum.so', plan: 'Team', last: '6 hr ago', status: 'active' },
+  ];
+  const colors = ['from-violet-400 to-fuchsia-500','from-emerald-400 to-cyan-500','from-amber-400 to-rose-500','from-rose-400 to-violet-500','from-cyan-400 to-blue-500','from-orange-400 to-pink-500'];
+  function renderUsers(filter) {
+    const list = filter === 'all' ? allUsers : allUsers.filter(u => u.status === filter);
+    document.getElementById('usersTable').innerHTML = list.map((u, i) => `
+      <tr class="row-hover transition" data-testid="user-row-${i}">
+        <td class="px-5 py-4">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br ${colors[i % colors.length]}"></div>
+            <div>
+              <div class="text-white">${u.name}</div>
+              <div class="text-xs text-gray-500">${u.email}</div>
+            </div>
+          </div>
+        </td>
+        <td class="px-5 py-4 text-gray-400 hidden md:table-cell">${u.plan}</td>
+        <td class="px-5 py-4 text-gray-400 hidden md:table-cell">${u.last}</td>
+        <td class="px-5 py-4">
+          <span class="text-xs px-2 py-1 rounded-full ${u.status === 'active' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-gray-500/15 text-gray-400'}">${u.status}</span>
+        </td>
+        <td class="px-5 py-4 text-right">
+          <button data-testid="user-delete-${i}" data-username="${u.name}" class="delete-btn text-gray-500 hover:text-rose-400 transition px-2 py-1">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+          </button>
+        </td>
+      </tr>
+    `).join('');
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.addEventListener('click', () => openDeleteModal(btn.dataset.username, btn.closest('tr')));
+    });
+  }
+  renderUsers('all');
+
+  // Filter buttons
+  function setActive(group, target) {
+    document.querySelectorAll(`[data-testid^="${group}"]`).forEach(b => {
+      b.classList.remove('tab-active'); b.classList.add('text-gray-400');
+    });
+    target.classList.add('tab-active');
+    target.classList.remove('text-gray-400');
+  }
+  document.querySelectorAll('.filter-btn').forEach(b => b.addEventListener('click', () => {
+    setActive('filter', b);
+    const f = b.dataset.testid.replace('filter-','');
+    renderUsers(f);
+  }));
+  document.querySelectorAll('.range-btn').forEach(b => b.addEventListener('click', () => setActive('range', b)));
+  document.querySelectorAll('.chart-btn').forEach(b => b.addEventListener('click', () => setActive('chart', b)));
+
+  // Delete modal
+  const deleteModal = document.getElementById('deleteModal');
+  const dBackdrop = deleteModal.querySelector('.modal-backdrop');
+  const dPanel = deleteModal.querySelector('.modal-panel');
+  let pendingRow = null;
+  function openDeleteModal(name, row) {
+    pendingRow = row;
+    document.getElementById('deleteUserName').textContent = name;
+    deleteModal.classList.remove('hidden'); deleteModal.classList.add('flex');
+    requestAnimationFrame(() => {
+      dBackdrop.style.opacity = '1';
+      dPanel.style.opacity = '1'; dPanel.style.transform = 'translateY(0)';
+    });
+  }
+  function closeDeleteModal() {
+    dBackdrop.style.opacity = '0';
+    dPanel.style.opacity = '0'; dPanel.style.transform = 'translateY(16px)';
+    setTimeout(() => { deleteModal.classList.add('hidden'); deleteModal.classList.remove('flex'); }, 300);
+  }
+  document.getElementById('deleteCancel').addEventListener('click', closeDeleteModal);
+  dBackdrop.addEventListener('click', closeDeleteModal);
+  document.getElementById('deleteConfirm').addEventListener('click', () => {
+    if (pendingRow) {
+      pendingRow.style.transition = 'opacity .3s, transform .3s';
+      pendingRow.style.opacity = '0'; pendingRow.style.transform = 'translateX(20px)';
+      setTimeout(() => pendingRow.remove(), 300);
+    }
+    closeDeleteModal();
+    showToast('User removed');
+  });
+
+  // Dismiss AI insight (use stable id to avoid closest() ambiguity)
+  const dismissInsightBtn = document.querySelector('[data-testid="dismiss-insight"]');
+  if (dismissInsightBtn) {
+    dismissInsightBtn.addEventListener('click', () => {
+      const card = document.getElementById('aiInsightCard');
+      if (!card) return;
+      card.style.transition = 'opacity .3s, transform .3s';
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(-8px)';
+      setTimeout(() => { if (card.parentNode) card.parentNode.removeChild(card); }, 320);
+    });
+  }
+
+  // Sidebar section navigation (highlights item AND swaps content panel)
+  const sidebarItems = document.querySelectorAll('aside [data-testid^="nav-"]');
+  const sectionTitles = {
+    'nav-overview': { title: 'Overview',  sub: 'Live metrics across your product. Updated 4 seconds ago.' },
+    'nav-funnels':  { title: 'Funnels',   sub: 'Conversion paths across your core flows.' },
+    'nav-cohorts':  { title: 'Cohorts',   sub: 'Retention by signup week.' },
+    'nav-events':   { title: 'Events',    sub: 'Latest events streaming in.' },
+    'nav-alerts':   { title: 'Alerts',    sub: '3 unread alerts across your workspace.' },
+    'nav-settings': { title: 'Settings',  sub: 'Workspace preferences and danger zone.' },
+  };
+  sidebarItems.forEach(item => {
+    item.addEventListener('click', (e) => {
+      e.preventDefault();
+      // active style swap
+      sidebarItems.forEach(s => {
+        s.classList.remove('bg-violet-500/15', 'text-violet-200');
+        s.classList.add('text-gray-400');
+      });
+      item.classList.add('bg-violet-500/15', 'text-violet-200');
+      item.classList.remove('text-gray-400');
+      // content panel swap
+      const key = item.getAttribute('data-testid');
+      const sectionId = 'section-' + key.replace('nav-','');
+      document.querySelectorAll('.section-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(sectionId);
+      if (target) target.classList.remove('hidden');
+      // header swap
+      if (sectionTitles[key]) {
+        document.getElementById('pageTitle').textContent = sectionTitles[key].title;
+        document.getElementById('pageSubtitle').textContent = sectionTitles[key].sub;
+      }
+    });
+  });
+
+  // Workspace switcher dropdown
+  const workspaceBtn = document.getElementById('workspaceBtn');
+  const workspaceMenu = document.getElementById('workspaceMenu');
+  workspaceBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    workspaceMenu.classList.toggle('hidden');
+  });
+  document.addEventListener('click', (e) => {
+    if (!workspaceMenu.classList.contains('hidden') && !workspaceMenu.contains(e.target) && e.target !== workspaceBtn) {
+      workspaceMenu.classList.add('hidden');
+    }
+  });
+
+  // Notifications panel (toggle open/close)
+  const notifBtn = document.getElementById('notifBtn');
+  const notifPanel = document.getElementById('notifPanel');
+  notifBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    notifPanel.classList.toggle('hidden');
+  });
+  document.addEventListener('click', (e) => {
+    if (!notifPanel.classList.contains('hidden') && !notifPanel.contains(e.target) && e.target !== notifBtn) {
+      notifPanel.classList.add('hidden');
+    }
+  });
+
+  // Ask AI panel
+  const askAiBtn = document.querySelector('[data-testid="ask-ai"]');
+  const askAiPanel = document.getElementById('askAiPanel');
+  const askAiClose = document.getElementById('askAiClose');
+  const askAiBackdrop = document.getElementById('askAiBackdrop');
+  if (askAiBtn) askAiBtn.addEventListener('click', () => askAiPanel.classList.remove('hidden'));
+  askAiClose.addEventListener('click', () => askAiPanel.classList.add('hidden'));
+  askAiBackdrop.addEventListener('click', () => askAiPanel.classList.add('hidden'));
+  document.querySelector('[data-testid="ask-ai-submit"]').addEventListener('click', () => {
+    showToast('Searching your data…');
+    askAiPanel.classList.add('hidden');
+  });
+
+  // Invite user modal
+  const inviteModal = document.getElementById('inviteModal');
+  const iBackdrop = inviteModal.querySelector('.modal-backdrop');
+  const iPanel = inviteModal.querySelector('.modal-panel');
+  function openInvite() {
+    inviteModal.classList.remove('hidden'); inviteModal.classList.add('flex');
+    requestAnimationFrame(() => {
+      iBackdrop.style.opacity = '1';
+      iPanel.style.opacity = '1'; iPanel.style.transform = 'translateY(0)';
+    });
+  }
+  function closeInvite() {
+    iBackdrop.style.opacity = '0';
+    iPanel.style.opacity = '0'; iPanel.style.transform = 'translateY(16px)';
+    setTimeout(() => { inviteModal.classList.add('hidden'); inviteModal.classList.remove('flex'); }, 300);
+  }
+  document.querySelector('[data-testid="invite-user"]').addEventListener('click', openInvite);
+  document.getElementById('inviteCancel').addEventListener('click', closeInvite);
+  iBackdrop.addEventListener('click', closeInvite);
+  document.getElementById('inviteForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.target;
+    // Reset BEFORE close so DOM observer sees an empty input even if it samples mid-animation
+    form.reset();
+    showToast('Invite sent');
+    closeInvite();
+    // Reset again after close animation in case anything re-populated
+    setTimeout(() => form.reset(), 350);
+  });
+
+  // New dashboard + Export simple feedback
+  document.querySelector('[data-testid="new-dashboard"]').addEventListener('click', () => {
+    showToast('New dashboard created');
+  });
+  document.querySelector('[data-testid="export-btn"]').addEventListener('click', () => {
+    showToast('Export ready — check your downloads');
+  });
+  document.querySelector('[data-testid="upgrade-cta"]').addEventListener('click', () => {
+    showToast('Redirecting to billing…');
+  });
+
+  // Toast
+  const toast = document.getElementById('toast');
+  const toastMsg = document.getElementById('toastMsg');
+  function showToast(msg) {
+    toastMsg.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>

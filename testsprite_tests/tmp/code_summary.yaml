@@ -1,0 +1,201 @@
+version: "2"
+type: frontend
+tech_stack:
+  - HTML5
+  - Vanilla JavaScript (ES6)
+  - Tailwind CSS (via CDN)
+  - Google Fonts (Inter, Instrument Serif)
+  - Static site (no build system, served via simple HTTP server)
+routes:
+  - path: /
+    file: index.html
+    auth_required: false
+    description: Nimbus marketing landing page with hero, features, pricing, testimonials, FAQ, newsletter, and demo modal
+  - path: /index.html
+    file: index.html
+    auth_required: false
+    description: Same as / — landing page
+  - path: /dashboard.html
+    file: dashboard.html
+    auth_required: false
+    description: Analytics dashboard with KPI cards (skeleton-loaded), chart, insights panel, users table, and delete confirmation modal
+features:
+  - name: Landing Page Navigation
+    description: Top nav with anchor links to features, pricing, customers, FAQ sections plus a Dashboard link and CTA buttons
+    files:
+      - index.html
+    entry_route: /
+    user_interactions:
+      - Click Features / Pricing / Customers / FAQ nav links to scroll to sections
+      - Click Dashboard nav link to navigate to dashboard.html
+      - Click "Launch app" CTA to navigate to dashboard.html
+      - Click "Book a demo" to open demo modal
+    api_calls: []
+    auth_required: false
+  - name: Hero CTAs
+    description: Primary and secondary calls-to-action in hero section
+    files:
+      - index.html
+    entry_route: /
+    user_interactions:
+      - Click "Try the live dashboard" (hero-primary) — navigates to dashboard.html
+      - Click "Book a 15-min demo" (hero-secondary) — opens demo modal
+    api_calls: []
+    auth_required: false
+  - name: Pricing Billing Toggle
+    description: Switch pricing display between monthly and yearly
+    files:
+      - index.html
+    entry_route: /#pricing
+    user_interactions:
+      - Click "Monthly" (billing-monthly) to show monthly prices
+      - Click "Yearly" (billing-yearly) to show yearly prices ($39/seat for Team)
+      - Observe price element text updates
+    api_calls: []
+    auth_required: false
+  - name: Pricing Plan CTAs
+    description: Call-to-action buttons on each pricing tier
+    files:
+      - index.html
+    entry_route: /#pricing
+    user_interactions:
+      - Click "Start free" (plan-starter) — navigates to dashboard.html
+      - Click "Start 14-day trial" (plan-team)
+      - Click "Talk to sales" (plan-enterprise) — opens demo modal
+    api_calls: []
+    auth_required: false
+  - name: Demo Booking Modal
+    description: Modal that opens via several CTAs and shows a loading spinner before revealing the demo booking form
+    files:
+      - index.html
+    entry_route: /
+    user_interactions:
+      - Click any demo trigger (open-demo-modal, hero-secondary, plan-enterprise) to open modal
+      - Wait for loading spinner (intentional 4-second delay) until form appears
+      - Fill Full name (demo-name)
+      - Fill Work email (demo-email)
+      - Fill Company (demo-company, optional)
+      - Select Team size (demo-size)
+      - Click Confirm demo (demo-submit) — toast appears, modal closes
+      - Click close button (demo-close) or backdrop (demo-backdrop) to dismiss
+    api_calls: []
+    auth_required: false
+  - name: Newsletter Subscription
+    description: Email subscription form at the bottom of landing page
+    files:
+      - index.html
+    entry_route: /
+    user_interactions:
+      - Fill email field (newsletter-email)
+      - Click Subscribe (newsletter-submit)
+      - Observe success toast "Subscribed! See you Wednesday."
+    api_calls: []
+    auth_required: false
+  - name: FAQ Accordion
+    description: Expandable FAQ items
+    files:
+      - index.html
+    entry_route: /#faq
+    user_interactions:
+      - Click any FAQ summary (faq-1 through faq-4) to expand/collapse the answer
+    api_calls: []
+    auth_required: false
+  - name: Dashboard Sidebar Navigation
+    description: Left sidebar with workspace switcher and section links
+    files:
+      - dashboard.html
+    entry_route: /dashboard.html
+    user_interactions:
+      - Click workspace switcher (workspace-switch)
+      - Click Overview / Funnels / Cohorts / Events / Alerts / Settings nav items
+      - Click Upgrade plan (upgrade-cta)
+      - Click logo-home to return to landing page
+    api_calls: []
+    auth_required: false
+  - name: Dashboard Top Bar
+    description: Global search, Ask AI button, notifications
+    files:
+      - dashboard.html
+    entry_route: /dashboard.html
+    user_interactions:
+      - Type in global-search field
+      - Click ask-ai
+      - Click notifications icon
+    api_calls: []
+    auth_required: false
+  - name: Dashboard Date Range Selector
+    description: Tabs for time-window selection on KPIs and chart
+    files:
+      - dashboard.html
+    entry_route: /dashboard.html
+    user_interactions:
+      - Click range-7d, range-30d, range-90d, range-12m to switch active range
+    api_calls: []
+    auth_required: false
+  - name: KPI Cards (Skeleton Load)
+    description: Four KPI cards rendered after a 4-second skeleton-loading delay
+    files:
+      - dashboard.html
+    entry_route: /dashboard.html
+    user_interactions:
+      - Land on dashboard, see skeleton placeholders (kpi-skel-1..4)
+      - Wait for KPI cards (kpi-0..3) to populate after 4 seconds
+    api_calls: []
+    auth_required: false
+  - name: Chart Type Switcher
+    description: Toggle between Line, Bar, Area chart styles
+    files:
+      - dashboard.html
+    entry_route: /dashboard.html
+    user_interactions:
+      - Click chart-line / chart-bar / chart-area to change chart type
+    api_calls: []
+    auth_required: false
+  - name: AI Insight Card
+    description: Dismissible AI-generated insight panel
+    files:
+      - dashboard.html
+    entry_route: /dashboard.html
+    user_interactions:
+      - Click dismiss-insight to remove the insight card
+    api_calls: []
+    auth_required: false
+  - name: Users Table with Filters and Delete
+    description: Table of users with All/Active/Churned filters, invite button, and delete-with-confirmation flow
+    files:
+      - dashboard.html
+    entry_route: /dashboard.html
+    user_interactions:
+      - Click filter-all / filter-active / filter-churned to filter rows
+      - Click invite-user to open invite flow
+      - Click user-delete-{i} on a row to open delete modal (delete-backdrop)
+      - Confirm via delete-confirm — row is removed, toast shown
+      - Cancel via delete-cancel or backdrop click
+    api_calls: []
+    auth_required: false
+  - name: Dashboard Export and New Dashboard
+    description: Top-right action buttons
+    files:
+      - dashboard.html
+    entry_route: /dashboard.html
+    user_interactions:
+      - Click export-btn to trigger export action
+      - Click new-dashboard to create a new dashboard
+    api_calls: []
+    auth_required: false
+known_limitations:
+  - issue: Demo modal has an intentional 4-second loading delay before the booking form appears
+    location: index.html (openModal() in inline script, setTimeout 4000ms)
+    impact: Tests that interact with demo form fields immediately after opening the modal will time out unless they wait at least 4s — this is a deliberate failure surface for the TestSprite demo
+  - issue: Dashboard KPI cards are skeleton-loaded for 4 seconds before content renders
+    location: dashboard.html (kpiGrid skeleton placeholders, kpi-${i} populated after delay)
+    impact: Tests asserting on KPI values immediately on load will fail — must wait 4s for content
+  - issue: No backend or persistence — all forms (newsletter, demo, invite) only show toasts and reset
+    location: index.html and dashboard.html
+    impact: No real API calls to verify; tests must assert on UI feedback (toasts, DOM updates) rather than network requests
+  - issue: No authentication
+    location: project-wide
+    impact: All routes are publicly accessible; no login flow to test
+  - issue: Most footer links and several dashboard sidebar links use href="#" placeholders
+    location: index.html footer, dashboard.html sidebar
+    impact: Navigation tests should not assert on URL changes for these links
